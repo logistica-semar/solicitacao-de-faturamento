@@ -30,13 +30,13 @@ Na aba **Acompanhar**:
   - tempo: nos pedidos em aberto ele corre a cada minuto (fica vermelho depois de 2 horas); nos Finalizados e Cancelados fica fixo, da solicitação até a última movimentação;
   - observações do solicitante e do CPD;
   - nos cancelados, o motivo informado pelo CPD.
-- **Ordem da lista:** em andamento, o mais antigo no topo; concluídos (Finalizado e Cancelado), pela hora da finalização ou do cancelamento, o mais recente no topo. Sem essa hora, vale a hora da solicitação.
+- **Ordem da lista:** em andamento, o mais antigo no topo; concluídos (Finalizado e Cancelado), pela hora da finalização ou do cancelamento, o mais recente no topo. Sem essa hora, vale a hora da solicitação. Em 7 dias, os concluídos são agrupados pelo dia da finalização ou do cancelamento.
 - **Aviso de mudança:** quando um pedido muda de status, o cartão acende e aparece "1 pedido mudou de status".
 - **Botão Ajuda** com WhatsApp, ligação e e-mail dos responsáveis, e o histórico de **Novidades do portal**.
 - **Novidades de hoje:** no dia de uma atualização, um card no topo mostra o que mudou.
 - **Tema:** botão no topo que alterna entre Sistema (segue o aparelho), Claro e Escuro. Cada aparelho lembra a escolha. Layout próprio para PC.
 
-Na aba **Métricas** (período de Hoje, 7, 30 ou 90 dias):
+Na aba **Métricas** (período de Hoje, 7, 30 ou 90 dias; abre em Hoje):
 
 - **Destaque:** notas faturadas e **pedidos atendidos** (pedidos Finalizados), cada um com a variação contra o período anterior, e notas por pedido. O seletor **Notas | Pedidos** escolhe o que a curva mostra por dia (com média e melhor dia) e o que ordena o top 5. Cada aparelho lembra a escolha.
 - **Indicadores:** pedidos, finalizados, tempo de faturamento (mediana) e cancelados, cada um com a variação contra o período anterior.
@@ -46,7 +46,7 @@ Na aba **Métricas** (período de Hoje, 7, 30 ou 90 dias):
 
 Período **Hoje** na aba Métricas (cada aparelho lembra o período escolhido):
 
-- Usa os mesmos dados do Acompanhar, então atualiza a cada 15 minutos sem nenhuma leitura extra da planilha. Conta os pedidos solicitados hoje.
+- Usa os mesmos dados do Acompanhar, então atualiza no mesmo intervalo dele, sem nenhuma leitura extra da planilha. Conta os pedidos solicitados hoje.
 - A comparação é com **ontem até a mesma hora**, para não comparar um dia pela metade com um dia inteiro.
 - O destaque mostra a curva de notas **por hora** (das 6h até a hora atual), com a média por hora e a melhor hora.
 - Indicadores, Quem mais faturou, Ritmo do CPD e Pedidos por setor funcionam como nos outros períodos.
@@ -58,10 +58,10 @@ O tempo de faturamento vai do **Carimbo de data/hora** até a hora em que o pedi
 
 O AppSheet não atualiza a coluna Última Movimentação quando o status muda. Para não mexer no AppSheet nem na planilha, o próprio Apps Script registra essa hora:
 
-- **Comparação:** a cada leitura (de 15 em 15 min), o status de cada pedido é comparado com o da leitura anterior.
+- **Comparação:** a cada leitura (de 5 em 5 min com a página aberta em algum aparelho; de 15 em 15 min pelo gatilho), o status de cada pedido é comparado com o da leitura anterior.
 - **Onde fica:** quando um pedido vira Finalizado ou Cancelado, a hora fica guardada nas **Propriedades do script** (Configurações do projeto > Propriedades do script). Nenhum arquivo é criado no Drive e a planilha não é alterada; ela só é lida.
 - **Espaço:** só ficam os dias usados pelas Métricas (cerca de 90); os mais antigos são apagados sozinhos. Com uns 60 pedidos por dia, usa perto de 190 KB dos 500 KB disponíveis.
-- **Precisão:** a hora anotada é o meio do intervalo entre as duas leituras, com erro de até 7,5 minutos para mais ou para menos.
+- **Precisão:** a hora anotada é o meio do intervalo entre as duas leituras, com erro de até 2,5 minutos para mais ou para menos nas leituras de 5 em 5 min, e de até 7,5 minutos quando só o gatilho está lendo.
 - **Intervalo grande:** se a leitura anterior foi há mais de 40 minutos, a hora fica em branco, para não registrar um valor impreciso.
 - **Gatilho:** para não perder mudanças quando ninguém está com a página aberta, rode uma vez a função `instalarGatilho` no editor. Ela cria uma leitura automática de 15 em 15 minutos. Para desligar, rode `removerGatilho`.
 - **Conferência:** a função `conferirRegistro` mostra no registro de execução quantos pedidos já têm tempo e o espaço usado.
@@ -82,7 +82,7 @@ O AppSheet não atualiza a coluna Última Movimentação quando o status muda. P
 ```
 Google Forms ──> Planilha (aba Pedidos + aba Colaboradores)
                         │
-                        │  lida no máximo 1 vez a cada 15 min
+                        │  lida no máximo 1 vez a cada 5 min
                         ▼
               Google Apps Script (Code.gs)
               entrega os pedidos em JSON
@@ -100,11 +100,11 @@ Google Forms ──> Planilha (aba Pedidos + aba Colaboradores)
 
 ### Atualização
 
-**Acompanhar:** horários exatos de 15 em 15 minutos (**:00, :15, :30 e :45**).
+**Acompanhar:** horários exatos de 5 em 5 minutos (**:00, :05, :10...**), intervalo definido por `CICLO_MIN` no `Code.gs`. A página lê esse intervalo na resposta da API e se ajusta sozinha: para mudar, basta alterar o `Code.gs` e publicar uma nova versão da implantação. O gatilho automático (`instalarGatilho`) pode continuar em 15 minutos: o plano gratuito do Google limita a 90 minutos por dia o tempo somado de todos os gatilhos da conta, e as leituras feitas por quem está com a página aberta não entram nesse limite.
 
 **Métricas:** de hora em hora (horário cheio), e só quando alguém abre a aba.
 
-- **Uma leitura por intervalo:** a planilha é lida no máximo 1 vez por intervalo (15 min no Acompanhar, 1 h nas Métricas), para todas as pessoas juntas. A primeira busca do intervalo grava os dados no cache do Apps Script, e as demais recebem essa cópia.
+- **Uma leitura por intervalo:** a planilha é lida no máximo 1 vez por intervalo (5 min no Acompanhar, 1 h nas Métricas), para todas as pessoas juntas. A primeira busca do intervalo grava os dados no cache do Apps Script, e as demais recebem essa cópia.
 - **Sem leituras simultâneas:** uma trava (`LockService`) impede que duas pessoas disparem a leitura ao mesmo tempo na virada do horário.
 - **F5 não gasta nada:** cada aparelho guarda a cópia dos pedidos. Abrir de novo ou atualizar a página dentro do mesmo intervalo não chama o Google.
 - **Gatilho opcional:** com `instalarGatilho`, uma leitura automática a cada 15 minutos mantém o registro de tempos completo e deixa o cache pronto. Fora isso, se ninguém estiver olhando, nada roda.
@@ -166,7 +166,7 @@ Funções do `Backup.gs`:
 | `PLANILHA_ID` | ID da planilha de Solicitação de Faturamento. |
 | `ABA_PEDIDOS` / `ABA_COLABORADORES` | Nomes das abas lidas. |
 | `DIAS_HISTORICO` | Dias enviados para o Acompanhar (padrão: 7). |
-| `CICLO_MIN` | Intervalo de atualização do Acompanhar, em minutos (padrão: 15). |
+| `CICLO_MIN` | Intervalo de atualização do Acompanhar, em minutos (padrão: 5). |
 | `DIAS_METRICAS` | Dias enviados para as Métricas (padrão: 90). |
 | `CICLO_METRICAS_MIN` | Intervalo de atualização das Métricas, em minutos (padrão: 60). |
 | `BACKUP_PEDIDOS_ID` / `BACKUP_PEDIDOS_GID` | Planilha e aba do (Backup) Pedidos, lidas pelas Métricas para completar os 90 dias. |

@@ -608,9 +608,9 @@ main{max-width:1180px;margin:0 auto}
       <div class="met-top">
         <div><h2>Desempenho do CPD</h2><p class="met-upd tnum" id="metUpd">Carregando métricas…</p></div>
         <div class="periodo" id="metPer" role="group" aria-label="Período das métricas">
-          <button type="button" data-v="1" aria-pressed="false">Hoje</button>
+          <button type="button" data-v="1" aria-pressed="true">Hoje</button>
           <button type="button" data-v="7" aria-pressed="false">7 dias</button>
-          <button type="button" data-v="30" aria-pressed="true">30 dias</button>
+          <button type="button" data-v="30" aria-pressed="false">30 dias</button>
           <button type="button" data-v="90" aria-pressed="false">90 dias</button>
         </div>
       </div>
@@ -668,6 +668,11 @@ main{max-width:1180px;margin:0 auto}
   // A cada publicação, acrescente uma entrada NO TOPO da lista, com a data do dia em que publicar (ano-mês-dia).
   // No dia da data aparece o card "Novidades de hoje"; o histórico completo fica sempre na Ajuda.
   var NOVIDADES = [
+    { data:'2026-12-23', itens:[
+      'Os pedidos agora são atualizados de 5 em 5 minutos (antes eram 15).',
+      'Em 7 dias, os concluídos agora ficam agrupados pelo dia da finalização ou do cancelamento.',
+      'A aba Métricas agora abre direto em Hoje. Se você já escolheu outro período, ele continua valendo.'
+    ]},
     { data:'2026-11-09', itens:[
       'Os concluídos agora aparecem pela hora da finalização, o mais recente no topo.',
       'O cartão mostra a data e a hora em que o pedido foi finalizado ou cancelado.',
@@ -677,7 +682,9 @@ main{max-width:1180px;margin:0 auto}
   ];
   // ==========================
 
-  var CICLO_MS = 15 * 60 * 1000;   // horários exatos: :00, :15, :30, :45
+  // Intervalo de atualização. Quem manda é o servidor (CICLO_MIN no Code.gs): a cada resposta a página
+  // ajusta este valor sozinha. Os 5 min abaixo só valem até a primeira resposta chegar.
+  var CICLO_MS = 5 * 60 * 1000;
   var ATRASO_MIN = 120;            // em aberto há mais de 2 h: tempo em vermelho
   var POR_PAGINA = 30;
 
@@ -739,14 +746,16 @@ main{max-width:1180px;margin:0 auto}
   })();
 
   // ---------- dados ----------
-  // Atualização em horários exatos (:00, :15, :30, :45). Logo depois da virada, cada aparelho
+  // Atualização em horários exatos (de 5 em 5 min: :00, :05, :10...). Logo depois da virada, cada aparelho
   // busca os pedidos (com até 40 s de diferença entre eles, para não chegarem todos juntos).
-  // A cópia fica guardada no aparelho: abrir de novo ou dar F5 nos mesmos 15 min não chama o Google.
-  function quarto(ms){ return Math.floor(ms / CICLO_MS) * CICLO_MS; }
+  // A cópia fica guardada no aparelho: abrir de novo ou dar F5 no mesmo intervalo não chama o Google.
+  function inicioCiclo(ms){ return Math.floor(ms / CICLO_MS) * CICLO_MS; }
 
   function aplicar(o, doAparelho){
     if (o.servidorAgora && !doAparelho) desvio = o.servidorAgora - Date.now();
-    slotDados = o.slotIni || quarto(relogioAgora());
+    var ciclo = o.validoAte - o.slotIni;                   // intervalo usado pelo servidor
+    if (ciclo >= 60000 && ciclo <= 3600000) CICLO_MS = ciclo;
+    slotDados = o.slotIni || inicioCiclo(relogioAgora());
     validoAte = o.validoAte || (slotDados + CICLO_MS);
     var antes = {}; dados.forEach(function(d){ antes[d.id] = d.status; });
     var primeira = !dados.length;
@@ -784,6 +793,7 @@ main{max-width:1180px;margin:0 auto}
     erro(dados.length ? 'Sem conexão com os pedidos agora. Mostrando os últimos dados salvos; nova tentativa em 2 minutos.'
                       : 'Não foi possível buscar os pedidos agora. Nova tentativa em 2 minutos.');
     if (!dados.length) $('lista').innerHTML = '';
+    if (mPer === 1 && !slotDados) $('metUpd').textContent = 'Não foi possível buscar os pedidos agora. Nova tentativa em 2 minutos.';
     clearTimeout(timer); proxima = Date.now() + 120000;
     timer = setTimeout(function(){ if (!document.hidden) buscar(); }, 120000);
   }
@@ -798,11 +808,11 @@ main{max-width:1180px;margin:0 auto}
     relogio(true);
   }
 
-  // Barra contínua: anda suavemente do início ao fim de cada intervalo de 15 min, sem pulos.
+  // Barra contínua: anda suavemente do início ao fim de cada intervalo, sem pulos.
   function relogio(reinicia){
     if (!validoAte) return;
     var bar = $('relogio'), now = DEMO ? Date.now() : relogioAgora();
-    var ini = quarto(now), fim = ini + CICLO_MS;
+    var ini = inicioCiclo(now), fim = ini + CICLO_MS;
     if (ini !== barIni){ barIni = ini; reinicia = true; }
     if (reinicia){
       bar.style.transition = 'none'; bar.style.width = Math.min(100, (now - ini) / CICLO_MS * 100) + '%';
@@ -811,7 +821,7 @@ main{max-width:1180px;margin:0 auto}
     }
     var di = DEMO ? ini : slotDados, df = DEMO ? fim : validoAte;
     $('updTxt').textContent = now < df ? 'Atualizado às ' + hhmm(di) + ' · próxima às ' + hhmm(df)
-                                       : 'Atualizado às ' + hhmm(di) + ' · buscando a atualização das ' + hhmm(quarto(now)) + '…';
+                                       : 'Atualizado às ' + hhmm(di) + ' · buscando a atualização das ' + hhmm(inicioCiclo(now)) + '…';
     $('upd').classList.toggle('velho', now > df + 120000);
   }
   setInterval(function(){ relogio(false); }, 10000);
@@ -896,7 +906,8 @@ main{max-width:1180px;margin:0 auto}
     bloco('Em andamento · '+abertos.length, abertos);
     if (f.periodo === '7'){
       var porDia = {}, ordem = [];
-      outros.forEach(function(d){ var k = dia0(d.t); if (!porDia[k]){ porDia[k]=[]; ordem.push(k);} porDia[k].push(d); });
+      outros.forEach(function(d){ var k = dia0(fimMs(d));   // dia da finalização/cancelamento
+        if (!porDia[k]){ porDia[k]=[]; ordem.push(k);} porDia[k].push(d); });
       ordem.forEach(function(k){ bloco(rotuloDia(k, now)+' · '+porDia[k].length, porDia[k]); });
     } else {
       bloco('Concluídos · '+outros.length, outros);
@@ -1104,8 +1115,8 @@ main{max-width:1180px;margin:0 auto}
   // ---------- Métricas (gestores) ----------
   // Base de até 90 dias, atualizada de hora em hora (horário cheio). Só busca quando a aba é aberta,
   // e a cópia fica guardada no aparelho até a próxima hora.
-  // Hoje (mPer = 1) usa os pedidos do Acompanhar (atualizados a cada 15 min); 7/30/90 dias usam a base de Métricas
-  var CHAVE_M = 'sf_metricas_v1', M = null, mPer = 30, mTimer = null, mBuscando = false;
+  // Hoje (mPer = 1) usa os pedidos do Acompanhar (mesmo intervalo de atualização); 7/30/90 dias usam a base de Métricas
+  var CHAVE_M = 'sf_metricas_v1', M = null, mPer = 1, mTimer = null, mBuscando = false;
   // destaque das Métricas: 'notas' ou 'pedidos' (atendidos = Finalizados); cada aparelho lembra
   var mHeroi = 'notas'; try { if (localStorage.getItem('sf_met_heroi') === 'pedidos') mHeroi = 'pedidos'; } catch(e){}
   $('metConteudo').addEventListener('click', function(e){
@@ -1183,8 +1194,13 @@ main{max-width:1180px;margin:0 auto}
 
   function renderMet(){
     var now = DEMO ? DEMO.agora : relogioAgora(), DIA = 86400000, HORA = 3600000, hoje = mPer === 1;
-    if (hoje) $('metUpd').textContent = 'Atualizado às ' + hhmm(DEMO ? quarto(Date.now()) : slotDados) + ' · próxima às ' + hhmm(DEMO ? quarto(Date.now()) + CICLO_MS : validoAte) + ' (a cada 15 min)';
-    else $('metUpd').textContent = 'Atualizado às ' + hhmm(DEMO ? quarto(Date.now()) : M.slotIni) + ' · próxima às ' + hhmm(DEMO ? quarto(Date.now()) + 3600000 : M.validoAte) + ' (de hora em hora)';
+    if (hoje && !DEMO && !slotDados){                  // os pedidos ainda não chegaram
+      $('metUpd').textContent = 'Carregando métricas…';
+      $('metConteudo').innerHTML = '<div class="m-grid"><div class="esq m-12" style="height:96px"></div><div class="esq m-8"></div><div class="esq m-4"></div></div>';
+      return;
+    }
+    if (hoje) $('metUpd').textContent = 'Atualizado às ' + hhmm(DEMO ? inicioCiclo(Date.now()) : slotDados) + ' · próxima às ' + hhmm(DEMO ? inicioCiclo(Date.now()) + CICLO_MS : validoAte) + ' (a cada ' + Math.round(CICLO_MS/60000) + ' min)';
+    else $('metUpd').textContent = 'Atualizado às ' + hhmm(DEMO ? inicioCiclo(Date.now()) : M.slotIni) + ' · próxima às ' + hhmm(DEMO ? inicioCiclo(Date.now()) + 3600000 : M.validoAte) + ' (de hora em hora)';
     var hoje0 = dia0(now), ini = hoje0 - (mPer - 1) * DIA, iniAnt = ini - mPer * DIA;
     var rows = [], ant = [], temAnt;
     if (hoje){
@@ -1416,7 +1432,7 @@ main{max-width:1180px;margin:0 auto}
   var aba0 = 'acomp'; try { aba0 = localStorage.getItem('sf_aba') || 'acomp'; } catch(e){}
   ir(aba0);
 
-  // início: usa a cópia do aparelho se ainda for destes 15 min; senão busca no Google
+  // início: usa a cópia do aparelho se ainda for deste intervalo; senão busca no Google
   var salvo = DEMO ? null : lerGuardado();
   if (salvo){ desvio = salvo.desvio || 0; aplicar(salvo.o, true); }
   if (!salvo || salvo.o.validoAte <= relogioAgora()) buscar();
