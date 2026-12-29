@@ -42,7 +42,7 @@ Na aba **Métricas** (período de Hoje, 7, 30 ou 90 dias; abre em Hoje), um pain
 
 - **Indicadores:** notas faturadas, pedidos atendidos (Finalizados), tempo médio, notas por pedido, cancelados e em aberto agora. Os cinco primeiros mostram a variação contra o período anterior.
 - **Notas por dia:** colunas com a média dos dias com faturamento; as 5 mais escuras são os melhores dias. O seletor **Notas | Pedidos** troca o que o gráfico mostra.
-- **Quem mais faturou:** pódio dos 3 primeiros faturistas (notas, participação e pedidos) e a lista dos demais.
+- **Quem mais faturou:** pódio dos 3 primeiros faturistas, com medalhas e colunas de altura proporcional às notas, e a lista dos demais.
 - **Ritmo do CPD:** tempo médio, tempo em que metade dos pedidos sai, tempo em que 9 em cada 10 saem e distribuição por faixas. **Ver detalhes** abre a outra visão.
 - **Quando chegam os pedidos** (mapa de calor por dia da semana e hora) e **Pedidos por setor**.
 
