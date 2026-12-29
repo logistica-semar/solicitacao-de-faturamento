@@ -36,21 +36,28 @@ Na aba **Acompanhar**:
 - **Novidades de hoje:** no dia de uma atualização, um card no topo mostra o que mudou.
 - **Tema:** botão no topo que alterna entre Sistema (segue o aparelho), Claro e Escuro. Cada aparelho lembra a escolha. Layout próprio para PC.
 
-Na aba **Métricas** (período de Hoje, 7, 30 ou 90 dias; abre em Hoje):
+Na aba **Métricas** (período de Hoje, 7, 30 ou 90 dias; abre em Hoje), um painel com duas visões. No computador, cada visão cabe em uma tela só; no celular, os indicadores e o pódio ficam na primeira tela. Cada aparelho lembra a visão e o período escolhidos.
 
-- **Destaque:** notas faturadas e **pedidos atendidos** (pedidos Finalizados), cada um com a variação contra o período anterior, e notas por pedido. O seletor **Notas | Pedidos** escolhe o que a curva mostra por dia (com média e melhor dia) e o que ordena o top 5. Cada aparelho lembra a escolha.
-- **Indicadores:** pedidos, finalizados, tempo de faturamento (mediana) e cancelados, cada um com a variação contra o período anterior.
-- **Quem mais faturou:** pódio dos 3 primeiros faturistas e lista dos demais (notas, pedidos, participação e tempo).
-- **Ritmo do CPD:** mediana do tempo até finalizar e distribuição por faixas de tempo.
-- **Pedidos por setor**, **Quando chegam os pedidos** (mapa de calor por dia da semana e hora) e **Dias mais faturados** (top 5).
+**Visão geral**
 
-Período **Hoje** na aba Métricas (cada aparelho lembra o período escolhido):
+- **Indicadores:** notas faturadas, pedidos atendidos (Finalizados), tempo médio, notas por pedido, cancelados e em aberto agora. Os cinco primeiros mostram a variação contra o período anterior.
+- **Notas por dia:** colunas com a média dos dias com faturamento; as 5 mais escuras são os melhores dias. O seletor **Notas | Pedidos** troca o que o gráfico mostra.
+- **Quem mais faturou:** pódio dos 3 primeiros faturistas (notas, participação e pedidos) e a lista dos demais.
+- **Ritmo do CPD:** tempo médio, tempo em que metade dos pedidos sai, tempo em que 9 em cada 10 saem e distribuição por faixas. **Ver detalhes** abre a outra visão.
+- **Quando chegam os pedidos** (mapa de calor por dia da semana e hora) e **Pedidos por setor**.
+
+**Ritmo do CPD**
+
+- **Tempo médio de faturamento** em destaque, com a mediana ("metade sai em até"), 9 em cada 10, finalizados em até 1h e os que passaram de 2h. Poucos pedidos muito demorados puxam a média para cima; por isso a mediana aparece sempre ao lado.
+- **Tempo médio por dia** (em 90 dias, por semana), **por faturista** e **por período do dia** em que o pedido chegou, e **quanto tempo os pedidos levam** (faixas).
+- Os tempos aparecem a partir de 5 pedidos finalizados no período; por faturista, a partir de 3.
+
+Período **Hoje** na aba Métricas:
 
 - Usa os mesmos dados do Acompanhar, então atualiza no mesmo intervalo dele, sem nenhuma leitura extra da planilha. Conta os pedidos solicitados hoje.
 - A comparação é com **ontem até a mesma hora**, para não comparar um dia pela metade com um dia inteiro.
-- O destaque mostra a curva de notas **por hora** (das 6h até a hora atual), com a média por hora e a melhor hora.
-- Indicadores, Quem mais faturou, Ritmo do CPD e Pedidos por setor funcionam como nos outros períodos.
-- No lugar do mapa de calor entra **Chegadas × finalizações por hora**; no lugar dos dias mais faturados entra **Fila agora** (Pendente, Trabalhando, Backlog e o pedido que espera há mais tempo).
+- Na Visão geral, o gráfico por dia dá lugar a **Chegadas × finalizados por hora**, e o mapa de calor dá lugar a **Fila agora** (Pendente, Trabalhando, Backlog e o pedido mais antigo em aberto).
+- No Ritmo do CPD, o gráfico principal é por hora do pedido, e entra o tempo médio por setor.
 
 O tempo de faturamento vai do **Carimbo de data/hora** até a hora em que o pedido virou **Finalizado** (ou Cancelado).
 
