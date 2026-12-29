@@ -36,7 +36,7 @@ Na aba **Acompanhar**:
 - **Novidades de hoje:** no dia de uma atualização, um card no topo mostra o que mudou.
 - **Tema:** botão no topo que alterna entre Sistema (segue o aparelho), Claro e Escuro. Cada aparelho lembra a escolha. Layout próprio para PC.
 
-Na aba **Métricas** (período de Hoje, 7, 30 ou 90 dias; abre em Hoje), um painel com duas visões. No computador, cada visão cabe em uma tela só; no celular, os indicadores e o pódio ficam na primeira tela. Cada aparelho lembra a visão e o período escolhidos.
+Na aba **Métricas** (período de Hoje, 7, 30 ou 90 dias; abre em Hoje), um painel com duas visões. No computador, cada visão cabe em uma tela só, e em telas maiores (F11, monitor ou TV) o painel cresce na mesma proporção; no celular, os indicadores e o pódio ficam na primeira tela. Cada aparelho lembra a visão e o período escolhidos.
 
 **Visão geral**
 

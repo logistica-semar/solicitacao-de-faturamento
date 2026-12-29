@@ -478,12 +478,13 @@ main{max-width:1180px;margin:0 auto}
 @media (max-width:430px){.c-col>header em{display:none}}
 @media (max-width:380px){.x-card h3{font-size:13px}.x-kpi{padding:5px 7px}.x-kpi .l{font-size:10px}.x-kpi .v b{font-size:17px}.tr3 span{font-size:10px}}
 @media (min-width:900px){
-  body.em-met main{max-width:1640px}
-  .met{padding:12px 16px 14px}
+  body.em-met main{max-width:none}
+  /* telas maiores (F11, monitor, TV): o painel inteiro cresce na mesma proporção; --k é calculado em escalaMet() */
+  .met{padding:12px 16px 14px;zoom:var(--k,1)}
   .met-top{flex-wrap:nowrap;gap:14px;height:38px;margin-bottom:10px}
   .met-tit{width:auto;gap:14px}.met-top h2{font-size:20px}.met-upd{font-size:12.5px}.met-upd .cmp,.met-upd .prox{display:inline}.met-upd .cmp{color:var(--ink-2)}
   .visao{width:auto;flex:none}.met-top .periodo{width:auto;flex:none;margin-left:auto}.met-top .periodo button{flex:none;padding:7px 14px;font-size:13.5px;white-space:nowrap}
-  .xd{gap:10px;height:max(500px,calc(100dvh - 146px))}
+  .xd{gap:10px;height:max(500px,calc((100dvh - 72px)/var(--k,1) - 74px))}
   .x-card{padding:11px 14px 12px;overflow:hidden}
   .x-kpis{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
   .x-kpi{padding:10px 13px}.x-kpi .l{font-size:12px}.x-kpi .v{flex-wrap:nowrap;margin:1px 0}.x-kpi .v b{font-size:26px;line-height:1.2}.x-kpi .v .dl{font-size:11.5px;padding:1px 7px}.x-kpi .s{display:block}
@@ -504,13 +505,6 @@ main{max-width:1180px;margin:0 auto}
   .tr3 b{font-size:15px}.tr3 .g b{font-size:21px}.tr3 span{font-size:10px}.tr3{gap:4px}.y-rit .lg{font-size:10.5px;gap:2px 8px}.y-rit .lg div{gap:4px}.x-fila span{font-size:10.5px}.x-map .hd{font-size:9px}
 }
 @media (min-width:900px) and (max-width:1100px){.met-upd,.x-rank .b{display:none}.x-rank .r{grid-template-columns:18px minmax(0,1fr) auto 32px}.tr3{grid-template-columns:repeat(3,auto);justify-content:space-between}.tr3 span{font-size:9.5px;letter-spacing:-.02em}.pd .nm{font-size:11.5px;letter-spacing:-.02em;padding:0}.x-fila{gap:5px}.x-fila span{font-size:10px;letter-spacing:-.02em}.x-fila i{display:none}.x-kpi .s{font-size:10.5px}}
-@media (min-width:1700px) and (min-height:860px){
-  .x-card h3{font-size:16px}.x-kpi .v b{font-size:32px}.x-kpi .l,.x-kpi .s{font-size:13px}
-  .x-rank .r,.x-bars .r,.y-rit .lg,.yG .c-set .r{font-size:14px}.x-bars.tf .r{grid-template-columns:130px 1fr 60px}.x-rank .b,.x-bars .b{height:12px}.yG .c-set .b{height:9px}
-  .tr3 b{font-size:24px}.tr3 .g b{font-size:38px}.tr3 span{font-size:12.5px}.y-rit .fx{height:auto;flex:1;max-height:46px}.pd.p1 .dg{height:42%}.pd.p2 .dg{height:29%}.pd.p3 .dg{height:19%}
-  .pd .av{width:56px;height:56px;font-size:18px}.pd.p1 .av{width:74px;height:74px;font-size:24px}.pd .coroa{width:34px;height:24px}.pd .nm{font-size:15px}.pd .nt{font-size:26px}.pd.p1 .nt{font-size:34px}.pd .ex{font-size:12.5px}.pd.p1 .dg{font-size:46px}.pd.p2 .dg{font-size:34px}.pd.p3 .dg{font-size:28px}
-  .yR{grid-template-columns:360px repeat(3,minmax(0,1fr))}.x-hero{padding:24px!important}.x-hero .n{font-size:64px}.x-hero .i{font-size:15px}.x-hero .i small{font-size:12.5px}.x-hero .i b{font-size:28px}
-}
 .tip{position:fixed;z-index:70;pointer-events:none;background:var(--ink);color:var(--surface);padding:7px 10px;border-radius:9px;font-size:12px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.2);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;max-width:230px}
 .tip.on{opacity:1;transform:none}
 </style>
@@ -1380,14 +1374,21 @@ main{max-width:1180px;margin:0 auto}
         (hoje ? card('c-col', 'Tempo médio por hora do pedido', leg, serie(hs, cel && hs.length > 12 ? 2 : 1, true, 'Tempo médio por hora em que o pedido chegou, em minutos'))
               : card('c-col', 'Tempo médio por '+(mPer === 90 ? 'semana' : 'dia'), leg, serie(ds, passoEixo(ds.length), ds.length <= (cel ? 7 : 14), 'Tempo médio de faturamento por '+(mPer === 90 ? 'semana' : 'dia'))))+
         card('c-fx', 'Quanto tempo os pedidos levam', '', '<div class="x-bars">'+cont.map(function(c,i){ return '<div class="r" data-tip="'+tipX(i)+'"><span>'+faixas[i][0]+'</span><span class="b">'+(c ? '<u style="width:'+(c/mxC*100)+'%;background:var(--f'+(i+1)+')"></u>' : '')+'</span><b class="tnum">'+pct(c, n)+'%</b></div>'; }).join('')+'</div>')+
-        card('c-tf', 'Tempo médio por faturista', cap('mais rápido no topo'), barras(tf))+
-        (hoje ? card('c-ts', 'Tempo médio por setor', cap('mais rápido no topo'), barras(ts))
+        card('c-tf', 'Tempo médio por faturista', '', barras(tf))+
+        (hoje ? card('c-ts', 'Tempo médio por setor', '', barras(ts))
               : card('c-th', 'Tempo médio por período do dia', '', barras(tp, true)))+'</div>';
     }
   }
   function media(a){ return a.length ? a.reduce(function(s,x){ return s + x; }, 0) / a.length : null; }
   function soma(l){ return l.reduce(function(s,f){ return s + f.notas; }, 0); }
 
+  // proporção do painel no PC: 1 no notebook (1280 x 650); em telas maiores cresce até ocupar a largura ou a altura
+  function escalaMet(){
+    var w = document.documentElement.clientWidth, h = window.innerHeight, k = 1;
+    if (w >= 1240 && window.CSS && CSS.supports && CSS.supports('zoom', '1.5')) k = Math.max(1, Math.min(w/1280, (h - 72)/578));
+    document.documentElement.style.setProperty('--k', k.toFixed(3));
+  }
+  escalaMet(); window.addEventListener('resize', escalaMet);
   var rzM; window.addEventListener('resize', function(){ clearTimeout(rzM); rzM = setTimeout(function(){ if ((M || mPer === 1) && $('pg-met').classList.contains('on')) renderMet(); }, 250); });
 
   // ---------- abas ----------
